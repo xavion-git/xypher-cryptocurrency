@@ -8,7 +8,7 @@ import { DashboardComponent } from './dashboard.component';
     DashboardComponent
   ],
   imports: [
-    CommonModule,  
+    CommonModule,
     DashboardRoutingModule
   ]
 })

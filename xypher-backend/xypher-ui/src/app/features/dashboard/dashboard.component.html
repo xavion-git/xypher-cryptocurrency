@@ -1,104 +1,75 @@
-<div class="page-container">
-  <!-- Top action cards -->
-  <div class="action-cards">
-    <a routerLink="/network" class="action-card action-card--accent">
-      <div>
-        <h3>Run our own node</h3>
-        <p>docs to get started</p>
+<section class="hero">
+  <span class="chip sheen">Live Chain</span>
+  @for (title of [headline()]; track title.join()) {
+    <h1>
+      <span class="ln"><span>{{ title[0] }}</span></span>
+      <span class="ln"><span>{{ title[1] }}</span></span>
+    </h1>
+  }
+  <p class="blurb">{{ summary() }}</p>
+  <a class="btn try" routerLink="/break">Try to break the chain</a>
+</section>
+
+@for (c of [chart()]; track c.key) {
+  @if (c.blocks.length) {
+    <section class="chart" [style.--n]="c.blocks.length">
+      <h2>Time between blocks, target 10s</h2>
+      <div class="cols">
+        @for (b of c.blocks; track b.index) {
+          <div class="time">{{ b.label }}</div>
+        }
       </div>
-      <span class="arrow">→</span>
+      <svg class="wave" viewBox="0 0 835 230" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="wg"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/></linearGradient>
+          <linearGradient id="wf" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <clipPath id="wclip"><rect class="wipe" width="835" height="230"/></clipPath>
+        </defs>
+        <path [attr.d]="c.fill" fill="url(#wf)" clip-path="url(#wclip)"/>
+        <g fill="none" stroke="url(#wg)" stroke-linecap="round">
+          <path class="wline" [attr.d]="c.line" pathLength="1" stroke-width="6.2" opacity=".17"/>
+          <path class="wline" [attr.d]="c.line" pathLength="1" stroke-width="4.6" opacity=".26"/>
+          <path class="wline" [attr.d]="c.line" pathLength="1" stroke-width="3.4"/>
+        </g>
+      </svg>
+      <div class="cols labels">
+        @for (b of c.blocks; track b.index; let last = $last) {
+          <a [routerLink]="['/explorer/block', b.hash]" [class.on]="last">Block {{ b.index }}</a>
+        }
+      </div>
+    </section>
+  } @else if (online() && tip()) {
+    <section class="chart none">
+      <h2>Block times appear here once two blocks have been mined.</h2>
+      <a class="btn" routerLink="/mining">Mine a block</a>
+    </section>
+  }
+}
+
+<aside class="rail">
+  <a class="card big sheen" routerLink="/wallet">
+    <p class="place">Wallet Balance <svg class="i"><use href="#i-wallet"/></svg></p>
+    <p class="amount" [class.long]="balanceText().length > 4" [class.longer]="balanceText().length > 6">{{ balanceText() }}<i>XYP</i></p>
+    <p class="metrics">
+      <span><svg class="i"><use href="#i-blocks"/></svg>{{ tip()?.index ?? 0 }} blocks</span>
+      <span><svg class="i"><use href="#i-gauge"/></svg>difficulty {{ tip()?.difficulty ?? 0 }}</span>
+    </p>
+  </a>
+
+  @if (tip(); as block) {
+    <a class="card row sheen" [routerLink]="['/explorer/block', block.hash]">
+      <span><small>Latest block</small><b>Block {{ block.index }}</b><small class="mono">{{ block.hash.slice(0, 14) }}</small></span>
+      <span class="val">{{ block.data.length }} tx<svg class="i"><use href="#i-blocks"/></svg></span>
     </a>
-    <a routerLink="/explorer" class="action-card action-card--dark">
-      <div>
-        <h3>API reference</h3>
-        <p>REST endpoints</p>
-      </div>
-      <span class="arrow">→</span>
-    </a>
-  </div>
-
-  <!-- Stat cards -->
-  <div class="stat-cards">
-    <div class="card stat-card">
-      <h4>wallet balance</h4>
-      <div class="mini-bars">
-        <span style="height: 40%"></span>
-        <span style="height: 65%"></span>
-        <span style="height: 80%"></span>
-        <span style="height: 90%"></span>
-        <span style="height: 100%"></span>
-      </div>
-      <div class="stat-value">
-        {{ balance$ | async }} <span class="unit">XYP</span>
-      </div>
-    </div>
-
-    <div class="card stat-card">
-      <h4>network hash rate</h4>
-      <div class="stat-sub">
-        daily average <span class="trend trend--up">▲ 4%</span>
-      </div>
-      <div class="mini-chart">
-        <!-- Chart.js line chart goes here -->
-        <canvas #hashRateChart></canvas>
-      </div>
-      <div class="stat-value">
-        312 <span class="unit">TH/s</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main chart card -->
-  <div class="card main-chart-card">
-    <div class="tabs">
-      <button class="tab active">transactions</button>
-      <button class="tab">mining</button>
-    </div>
-
-    <div class="chart-stats">
-      <div class="chart-stat">
-        <label>mempool</label>
-        <span>{{ networkStats.pendingTransactions }}</span>
-      </div>
-      <div class="chart-stat">
-        <label>last block</label>
-        <span>{{ networkStats.totalBlocks }}</span>
-      </div>
-      <div class="chart-stat">
-        <label>last hour</label>
-        <span>18</span>
-      </div>
-      <div class="chart-stat">
-        <label>today</label>
-        <span>304</span>
-      </div>
-    </div>
-
-    <div class="chart-area">
-      <canvas #mainChart></canvas>
-    </div>
-  </div>
-
-  <!-- Recent blocks table -->
-  <div class="card table-card">
-    <h3>recent blocks</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>height</th>
-          <th>hash</th>
-          <th>tx</th>
-          <th>mine time</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let block of latestBlocks">
-          <td>{{ block.index }}</td>
-          <td class="mono">{{ block.hash.substring(0, 8) }}...</td>
-          <td>{{ block.data.length }}</td>
-          <td class="trend trend--up">▲ 12%</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
+  } @else {
+    <div class="card row sheen"><span><small>Latest block</small><b>None yet</b><small>Waiting for the node</small></span></div>
+  }
+  <a class="card row sheen" routerLink="/mining">
+    <span><small>Mempool</small><b>Pending</b><small>{{ pool().length ? 'Goes in the next block' : 'Nothing waiting' }}</small></span>
+    <span class="val">{{ pool().length }}<svg class="i"><use href="#i-clock"/></svg></span>
+  </a>
+  <a class="card row sheen" routerLink="/network">
+    <span><small>Network</small><b>Peers</b><small>{{ peers().length ? 'Sharing blocks' : 'Running alone' }}</small></span>
+    <span class="val">{{ peers().length }}<svg class="i"><use href="#i-globe"/></svg></span>
+  </a>
+</aside>
