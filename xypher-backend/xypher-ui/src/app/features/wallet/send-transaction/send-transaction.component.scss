@@ -4,3 +4,5 @@ label { display: block; margin: calc(16 * var(--u)) 0 calc(8 * var(--u)); font-w
 .check { display: flex; align-items: center; gap: calc(10 * var(--u)); margin: calc(20 * var(--u)) 0; font-weight: 500; cursor: pointer; }
 .check input { width: calc(18 * var(--u)); height: calc(18 * var(--u)); accent-color: #fff; }
 .note { margin-top: calc(16 * var(--u)); }
+
+.try-address { margin-top: calc(8 * var(--u)); text-decoration: underline; text-underline-offset: .2em; }

@@ -1,5 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { DEMO } from '../../core/demo/demo';
 import { BlockchainService } from '../../core/services/blockchain.service';
 import { NodeKeyService } from '../../core/services/node-key.service';
 
@@ -9,7 +10,7 @@ import { NodeKeyService } from '../../core/services/node-key.service';
   standalone: true,
   imports: [FormsModule],
   template: `
-    @if (!nodeKey.key()) {
+    @if (!demo && !nodeKey.key()) {
       <form class="card" (ngSubmit)="unlock()">
         <h2>This node is locked</h2>
         <label for="node-key">Enter its key to mine, send XYP or add peers. The node prints it when it starts, unless you set NODE_KEY yourself.</label>
@@ -32,6 +33,7 @@ export class UnlockComponent {
   private chain = inject(BlockchainService);
   protected nodeKey = inject(NodeKeyService);
 
+  protected readonly demo = DEMO;
   typed = '';
   checking = signal(false);
   error = signal('');

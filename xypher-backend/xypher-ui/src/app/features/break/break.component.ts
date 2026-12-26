@@ -4,7 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { Block } from '../../core/models/block.model';
 import { BlockchainService } from '../../core/services/blockchain.service';
-import { LAB_DIFFICULTY, findProblems, mine } from './lab-chain';
+import { mine } from '../../core/mining';
+import { LAB_DIFFICULTY, findProblems } from './lab-chain';
 
 const SHOWN = 5;
 
@@ -72,7 +73,7 @@ export class BreakComponent implements OnDestroy {
     const previousHash = i ? this.blocks()[i - 1].hash : block.previousHash;
     this.attempts.set(0);
     this.mining.set(i);
-    const mined = await mine({ ...block, previousHash }, n => { if (run === this.run) this.attempts.set(n); }, () => run !== this.run);
+    const mined = await mine({ ...block, previousHash, difficulty: LAB_DIFFICULTY }, n => { if (run === this.run) this.attempts.set(n); }, () => run !== this.run);
     if (!mined) return;
     this.totalAttempts.update(n => n + this.attempts());
     this.rebuilt.update(n => n + 1);

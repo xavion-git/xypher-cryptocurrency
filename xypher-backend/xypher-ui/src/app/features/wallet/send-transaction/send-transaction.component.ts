@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { DEMO, DEMO_FRIEND } from '../../../core/demo/demo';
 import { BlockchainService } from '../../../core/services/blockchain.service';
 import { WalletService } from '../../../core/services/wallet.service';
 
@@ -24,6 +25,7 @@ export class SendTransactionComponent {
     mineImmediately: this.mineImmediately
   });
 
+  readonly demo = DEMO;
   loading = signal(false);
   result = signal<{ text: string; failed: boolean } | null>(null);
 
@@ -72,6 +74,8 @@ export class SendTransactionComponent {
       });
     }
   }
+
+  useDemoAddress(): void { this.recipientAddress.setValue(DEMO_FRIEND); }
 
   private explain(message: string): string {
     return message.startsWith('Cannot create transaction from the available')

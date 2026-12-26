@@ -32,6 +32,7 @@ services:
       - HTTP_PORT=3001
       - P2P_PORT=6001
       - MONGO_URI=mongodb://mongo:27017/xypher
+      - UI_ORIGIN=http://localhost
       - NODE_KEY=${NODE_KEY:-}
     volumes:
       - wallet-data:/app/node/wallet

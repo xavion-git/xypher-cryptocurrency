@@ -46,7 +46,7 @@
   <header class="header">
     <div>
       <p class="hello">Welcome</p>
-      <p class="who">Xypher Node <span class="state" [class.off]="online() === false">{{ online() === null ? 'Connecting' : online() ? 'Online' : 'Offline' }}</span></p>
+      <p class="who">Xypher Node <span class="state" [class.off]="online() === false">{{ online() === null ? 'Connecting' : !online() ? 'Offline' : demo ? 'Demo' : 'Online' }}</span></p>
     </div>
     <div class="tools">
       <button class="tool" type="button" (click)="nextBackground()" aria-label="Next background" title="Next background"><svg class="i"><use href="#i-image"/></svg></button>

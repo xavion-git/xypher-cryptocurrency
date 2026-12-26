@@ -1,5 +1,5 @@
 <section class="hero">
-  <span class="chip sheen">Live Chain</span>
+  <span class="chip sheen">{{ demo ? 'Demo Chain' : 'Live Chain' }}</span>
   @for (title of [headline()]; track title.join()) {
     <h1>
       <span class="ln"><span>{{ title[0] }}</span></span>

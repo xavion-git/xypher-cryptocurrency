@@ -1,6 +1,7 @@
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { DEMO } from './core/demo/demo';
 import { BlockchainService } from './core/services/blockchain.service';
 
 const BACKGROUNDS = ['greywaves', 'dawnvalley', 'blacklines', 'minetunnel'];
@@ -27,6 +28,7 @@ export class AppComponent implements OnDestroy {
     { path: '/break', label: 'Break the Chain', icon: '#i-break' }
   ];
 
+  readonly demo = DEMO;
   readonly backgrounds = BACKGROUNDS;
   /** Backgrounds shown so far. Keeps counting up, so each photo loads one turn before it is needed. */
   turn = signal(0);

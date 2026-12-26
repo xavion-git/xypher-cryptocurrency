@@ -3,6 +3,7 @@
 
   <label for="recipientAddress">Recipient address</label>
   <input type="text" id="recipientAddress" class="field mono" [formControl]="recipientAddress" placeholder="130 characters, starting with 04">
+  @if (demo) { <button type="button" class="try-address" (click)="useDemoAddress()">Use a demo address</button> }
   @if (recipientAddress.invalid && recipientAddress.touched) {
     <p class="error">Enter the full 130-character address (numbers and letters a to f).</p>
   }

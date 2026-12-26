@@ -17,6 +17,12 @@
     </div>
   </div>
 
+  @if (demo) {
+    <div class="card">
+      <h2>The demo runs alone</h2>
+      <p>This chain is in your browser, so it has no other nodes to trade with. Run Xypher on your own computer to connect real ones.</p>
+    </div>
+  } @else {
   <form class="card add" (ngSubmit)="addPeer()">
     <label for="peer">Connect to another node</label>
     <div>
@@ -24,6 +30,7 @@
       <button class="btn">Connect</button>
     </div>
   </form>
+  }
   <div aria-live="polite">
     @if (result(); as r) { <p class="note" [class.bad]="r.failed">{{ r.text }}</p> }
   </div>

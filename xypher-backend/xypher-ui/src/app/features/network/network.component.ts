@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { DEMO } from '../../core/demo/demo';
 import { BlockchainService } from '../../core/services/blockchain.service';
 
 @Component({
@@ -10,6 +11,7 @@ import { BlockchainService } from '../../core/services/blockchain.service';
 export class NetworkComponent {
   private chain = inject(BlockchainService);
 
+  readonly demo = DEMO;
   peers$ = this.chain.peers$;
   newPeerAddress = '';
   result = signal<{ text: string; failed: boolean } | null>(null);

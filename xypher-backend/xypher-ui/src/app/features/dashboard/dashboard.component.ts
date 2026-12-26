@@ -2,6 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { timer } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { DEMO } from '../../core/demo/demo';
 import { BlockchainService } from '../../core/services/blockchain.service';
 import { WalletService } from '../../core/services/wallet.service';
 import { ago, blockTimes, shortTime, wavePath } from './block-times';
@@ -24,6 +25,7 @@ export class DashboardComponent {
   online = toSignal(this.chain.online$, { initialValue: null });
   balance = toSignal(this.wallet.balance$, { initialValue: 0 });
 
+  readonly demo = DEMO;
   tip = computed(() => this.blocks().at(-1));
 
   headline = computed<[string, string]>(() => {
@@ -45,7 +47,7 @@ export class DashboardComponent {
     const mempool = waiting === 0 ? 'No transactions are waiting.'
       : waiting === 1 ? 'One transaction is waiting for the next block.'
       : `${waiting} transactions are waiting for the next block.`;
-    return `Block ${tip.index} was mined ${ago(tip.timestamp)} at difficulty ${tip.difficulty}. ${mempool}`;
+    return `Block ${tip.index} was mined ${ago(tip.timestamp)} at difficulty ${tip.difficulty}. ${mempool}${DEMO ? ' This demo chain lives in your browser, so it is all yours.' : ''}`;
   });
 
   chart = computed(() => {
