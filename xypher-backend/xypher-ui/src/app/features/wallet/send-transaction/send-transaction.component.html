@@ -1,47 +1,22 @@
-<div class="card send-card">
-  <h3>send transaction</h3>
+<form class="card" [formGroup]="form" (ngSubmit)="onSubmit()">
+  <h2>Send XYP</h2>
 
-  <form (ngSubmit)="onSubmit()">
-    <div class="form-group">
-      <label for="recipientAddress">recipient address</label>
-      <input
-        type="text"
-        id="recipientAddress"
-        [formControl]="recipientAddress"
-        placeholder="enter 130-character address"
-        class="form-control"
-      >
-      <div class="error" *ngIf="recipientAddress.invalid && recipientAddress.touched">
-        please enter a valid address (130 hex characters)
-      </div>
-    </div>
+  <label for="recipientAddress">Recipient address</label>
+  <input type="text" id="recipientAddress" class="field mono" [formControl]="recipientAddress" placeholder="130 characters, starting with 04">
+  @if (recipientAddress.invalid && recipientAddress.touched) {
+    <p class="error">Enter the full 130-character address (numbers and letters a to f).</p>
+  }
 
-    <div class="form-group">
-      <label for="amount">amount</label>
-      <input
-        type="number"
-        id="amount"
-        [formControl]="amount"
-        placeholder="0.00"
-        step="0.01"
-        class="form-control"
-      >
-      <div class="error" *ngIf="amount.invalid && amount.touched">
-        please enter a valid amount (minimum 1)
-      </div>
-    </div>
+  <label for="amount">Amount</label>
+  <input type="number" id="amount" class="field" [formControl]="amount" placeholder="1 or more" step="0.01">
+  @if (amount.invalid && amount.touched) {
+    <p class="error">Enter an amount of at least 1.</p>
+  }
 
-    <div class="checkbox-group">
-      <input type="checkbox" id="mineImmediately" [formControl]="mineImmediately">
-      <label for="mineImmediately">mine immediately</label>
-    </div>
+  <label class="check"><input type="checkbox" [formControl]="mineImmediately"> Mine it into a block right away</label>
 
-    <div class="alert alert-success" *ngIf="success">{{ success }}</div>
-    <div class="alert alert-error" *ngIf="error">{{ error }}</div>
-
-    <button type="submit" [disabled]="recipientAddress.invalid || amount.invalid || loading" class="btn-primary">
-      <span *ngIf="!loading">send transaction</span>
-      <span *ngIf="loading">processing...</span>
-    </button>
-  </form>
-</div>
+  <button type="submit" class="btn" [disabled]="loading()">{{ loading() ? 'Sending' : 'Send' }}</button>
+  <div aria-live="polite">
+    @if (result(); as r) { <p class="note" [class.bad]="r.failed">{{ r.text }}</p> }
+  </div>
+</form>

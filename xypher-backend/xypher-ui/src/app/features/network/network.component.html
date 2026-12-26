@@ -1,47 +1,28 @@
-<div class="page-container">
-  <div class="page-header">
+<div class="page">
+  <header class="page-header">
     <h1>Network</h1>
-    <p class="page-subtitle">manage peer connections</p>
-  </div>
+    <p>Nodes this one trades blocks and transactions with</p>
+  </header>
 
-  <div class="stat-row">
-    <div class="card mini-stat">
-      <label>active peers</label>
-      <div class="mini-stat-value">{{ peers.length }}</div>
-    </div>
-    <div class="card mini-stat">
-      <label>network status</label>
-      <div class="mini-stat-value" [class.online]="peers.length > 0">
-        {{ peers.length > 0 ? 'online' : 'offline' }}
-      </div>
+  <div class="card">
+    <h2>Connected peers</h2>
+    <div class="rows">
+      @for (peer of peers$ | async; track peer) {
+        <p><span class="mono">{{ peer }}</span><span class="muted">Connected</span></p>
+      } @empty {
+        <p class="empty">No peers yet. This node is running alone.</p>
+      }
     </div>
   </div>
 
-  <div class="card peers-card">
-    <h3>connected peers</h3>
-
-    <div *ngIf="loading" class="empty-state">loading peers...</div>
-
-    <div class="peer-list" *ngIf="!loading">
-      <div *ngFor="let peer of peers" class="peer-item">
-        <div class="peer-left">
-          <span class="status-dot"></span>
-          <span class="peer-address">{{ peer }}</span>
-        </div>
-        <span class="peer-status">connected</span>
-      </div>
-
-      <div *ngIf="peers.length === 0" class="empty-state">no peers connected</div>
+  <form class="card add" (ngSubmit)="addPeer()">
+    <label for="peer">Connect to another node</label>
+    <div>
+      <input id="peer" name="peer" class="field" [(ngModel)]="newPeerAddress" placeholder="ws://localhost:6002">
+      <button class="btn">Connect</button>
     </div>
-
-    <div class="add-peer-row">
-      <input
-        type="text"
-        [(ngModel)]="newPeerAddress"
-        class="form-control"
-        placeholder="ws://peer-address:port"
-      >
-      <button class="btn-primary" (click)="addPeer()">add peer</button>
-    </div>
+  </form>
+  <div aria-live="polite">
+    @if (result(); as r) { <p class="note" [class.bad]="r.failed">{{ r.text }}</p> }
   </div>
 </div>

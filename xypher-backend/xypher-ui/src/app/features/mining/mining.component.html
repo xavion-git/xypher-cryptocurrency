@@ -1,37 +1,28 @@
-<div class="page-container">
-  <div class="page-header">
-    <h1>mining</h1>
-    <p class="page-subtitle">mine new blocks and earn rewards</p>
+<div class="page">
+  <header class="page-header">
+    <h1>Mining</h1>
+    <p>Find a hash with enough leading zeros and the reward is yours</p>
+  </header>
+
+  <div class="card mine">
+    <div>
+      <h2>Mine the next block</h2>
+      <p class="muted">Pays 50 XYP. It includes every pending transaction below.</p>
+    </div>
+    <button class="btn" (click)="startMining()" [disabled]="mining()">{{ mining() ? 'Mining' : 'Mine a block' }}</button>
+  </div>
+  <div aria-live="polite">
+    @if (result(); as r) { <p class="note" [class.bad]="r.failed">{{ r.text }}</p> }
   </div>
 
-  <div class="card mining-card">
-    <div class="mining-icon">⛏</div>
-    <h3>mine new block</h3>
-    <p>mine a new block and earn 50 coins + transaction fees</p>
-
-    <div *ngIf="miningResult" class="alert alert-success">{{ miningResult }}</div>
-
-    <button class="btn-primary" (click)="startMining()" [disabled]="mining">
-      <span *ngIf="!mining">start mining</span>
-      <span *ngIf="mining">mining in progress...</span>
-    </button>
-  </div>
-
-  <div class="card pool-card">
-    <h3>transaction pool</h3>
-
-    <div class="pool-list">
-      <div *ngFor="let tx of transactionPool$ | async" class="pool-item">
-        <div class="tx-id">{{ tx.id.substring(0, 20) }}...</div>
-        <div class="tx-meta">
-          <span>{{ tx.txIns.length }} input(s)</span>
-          <span>{{ tx.txOuts.length }} output(s)</span>
-        </div>
-      </div>
-
-      <div *ngIf="(transactionPool$ | async)?.length === 0" class="empty-state">
-        no pending transactions
-      </div>
+  <div class="card">
+    <h2>Pending transactions</h2>
+    <div class="rows">
+      @for (tx of transactionPool$ | async; track tx.id) {
+        <p><span class="mono">{{ tx.id }}</span><b class="amount">{{ tx.txOuts[0].amount | number }} XYP</b></p>
+      } @empty {
+        <p class="empty">Nothing is waiting. Send XYP from the wallet to see it here.</p>
+      }
     </div>
   </div>
 </div>

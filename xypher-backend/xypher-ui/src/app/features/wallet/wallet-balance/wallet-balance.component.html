@@ -1,16 +1,6 @@
-<div class="card balance-card">
-  <div class="balance-top">
-    <div>
-      <h4>wallet balance</h4>
-      <div class="balance-value">
-        {{ balance$ | async }} <span class="unit">XYP</span>
-      </div>
-    </div>
-    <div class="balance-icon">◈</div>
-  </div>
-
-  <div class="address-row">
-    <label>your address</label>
-    <div class="address-box">{{ address$ | async }}</div>
-  </div>
+<div class="card">
+  <h2>Balance</h2>
+  <p class="amount">{{ (balance$ | async) ?? 0 | number }} <small>XYP</small></p>
+  <h3>Your address</h3>
+  <p class="mono">{{ (address$ | async) || 'Waiting for the node' }}</p>
 </div>
