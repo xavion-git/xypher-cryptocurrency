@@ -13,6 +13,10 @@
 
 Xypher is a full-stack blockchain implementation demonstrating core Web3 architecture — from cryptographic hashing and Proof-of-Work mining to peer-to-peer synchronization and a real-time Angular dashboard.
 
+[![Xypher in 20 seconds: change one number and the whole chain breaks, then mine a block and send coins](./xypher-backend/img/xypher-demo.webp)](https://xypher-cryptocurrency.vercel.app/xypher.mp4)
+
+**[Try it in your browser](https://xypher-cryptocurrency.vercel.app)** or [watch with sound](https://xypher-cryptocurrency.vercel.app/xypher.mp4). You get your own demo chain to mine, send on and break.
+
 ![Xypher Dashboard](<./xypher-backend/img/xypher-titanium.svg>)
 
 </div>
