@@ -1,0 +1,47 @@
+.top { display: flex; justify-content: space-between; align-items: center; gap: calc(24 * var(--u)); }
+
+.chain { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(28 * var(--u)); list-style: none; }
+
+.page .block {
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(420 * var(--u));
+  padding: calc(20 * var(--u));
+  border: 1px solid transparent;
+  transition: background-color .35s, border-color .35s;
+  transition-delay: calc(var(--i) * 60ms);
+
+  h2 { margin-bottom: calc(14 * var(--u)); }
+
+  // The link to the block before it
+  & + .block::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: calc(32 * var(--u));
+    width: calc(30 * var(--u));
+    border-top: calc(3 * var(--u)) solid rgba(255, 255, 255, .7);
+  }
+  &.broken { background-color: rgba(190, 40, 30, .42); border-color: var(--danger); }
+  &.broken + .block::before, &.broken::before { border-top-style: dashed; border-top-color: var(--danger); }
+}
+
+label, dt { font-size: calc(13 * var(--u)); color: var(--ink-soft); }
+.field { margin: calc(6 * var(--u)) 0 calc(16 * var(--u)); font-weight: 600; }
+dd { margin: calc(2 * var(--u)) 0 calc(10 * var(--u)); }
+.off { text-decoration: line-through; }
+.status { margin-top: auto; padding-top: calc(6 * var(--u)); font-weight: 600; line-height: 1.35; }
+.block .btn { margin-top: calc(12 * var(--u)); padding: 0 calc(10 * var(--u)); font-variant-numeric: tabular-nums; }
+.card > p { max-width: 75ch; line-height: 1.55; }
+.lead { margin-bottom: calc(18 * var(--u)); }
+
+@media (max-width: 860px) {
+  .top { flex-direction: column; align-items: flex-start; }
+  .chain { grid-auto-flow: row; }
+  .page .block {
+    min-height: 0;
+    & + .block::before { right: auto; left: 50%; top: auto; bottom: 100%; width: 0; height: calc(30 * var(--u)); border-top: 0; border-left: calc(3 * var(--u)) solid rgba(255, 255, 255, .7); }
+    &.broken + .block::before, &.broken::before { border-left-style: dashed; border-left-color: var(--danger); }
+  }
+}

@@ -1,0 +1,57 @@
+<div class="page">
+  <header class="page-header top">
+    <div>
+      <h1>Break the Chain</h1>
+      <p>Change an amount in any block and see what happens to the blocks after it. This is a copy, so your real chain is safe.</p>
+    </div>
+    @if (changed()) { <button class="btn btn-quiet" (click)="reset()">Start over</button> }
+  </header>
+
+  @if (ready()) {
+    <ol class="chain">
+      @for (b of blocks(); track b.index; let i = $index) {
+        <li class="card block" [class.broken]="problems()[i]" [style.--i]="i">
+          <h2>Block {{ b.index }}</h2>
+          <label [for]="'amount' + i">{{ b.data.length > 1 ? 'Payment' : 'Mining reward' }}, XYP</label>
+          <input class="field" type="number" [id]="'amount' + i" [value]="shownTx(b).amount"
+                 [disabled]="mining() !== null" (input)="edit(i, $any($event.target).value)">
+          <dl>
+            <dt>Previous hash</dt>
+            <dd class="mono" [class.off]="i > 0 && b.previousHash !== blocks()[i - 1].hash">{{ b.previousHash.slice(0, 16) }}</dd>
+            <dt>Hash</dt>
+            <dd class="mono">{{ b.hash.slice(0, 16) }}</dd>
+            <dt>Nonce</dt>
+            <dd class="mono">{{ b.nonce }}</dd>
+          </dl>
+          <p class="status">{{ problems()[i] || 'Valid' }}</p>
+          @if (mining() === i) {
+            <button class="btn" disabled>{{ attempts() | number }} tries</button>
+          } @else if (firstBroken() === i) {
+            <button class="btn" [disabled]="mining() !== null" (click)="remine(i)">Mine it again</button>
+          }
+        </li>
+      }
+    </ol>
+
+    <div class="card" aria-live="polite">
+      @if (brokenCount(); as n) {
+        <h2>{{ n === 1 ? 'One block is broken' : n + ' blocks are broken' }}</h2>
+        <p>Every block stores the hash of the one before it, so one change spoils everything after it. To hide the change you have to mine each broken block again, in order.</p>
+      } @else if (rebuilt()) {
+        <h2>The hashes line up again, after {{ totalAttempts() | number }} tries</h2>
+        <p>You mined {{ rebuilt() === 1 ? 'one block' : rebuilt() + ' blocks' }} again at difficulty {{ difficulty }}. On a live network you would also have to out-mine everyone else, because nodes keep the chain with the most work. They check every transaction too, so a changed amount would still be rejected.</p>
+      } @else {
+        <h2>Every block is valid</h2>
+        <p>These are the newest {{ blocks().length }} of the {{ chainLength() }} blocks on your node. Each hash is worked out in your browser the same way the node does it.</p>
+      }
+    </div>
+  } @else if (online() === false) {
+    <p class="card">Can't reach the node. Start it and the blocks will load by themselves.</p>
+  } @else if (chainLength()) {
+    <div class="card">
+      <h2>You need at least two mined blocks</h2>
+      <p class="lead">There has to be a chain before you can break it.</p>
+      <a class="btn" routerLink="/mining">Mine a block</a>
+    </div>
+  }
+</div>
