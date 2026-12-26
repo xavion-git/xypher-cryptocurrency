@@ -29,6 +29,8 @@ npm run start:dev
 
 ## API Endpoints
 
+Reading is open to anyone. Every `POST` needs the node's key in an `Authorization: Bearer <key>` header, and gets a `401` without it. Set the key with `NODE_KEY` (at least 16 characters). If you don't, the node makes a new one on every start and prints it in its log.
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | /blocks | Full blockchain |

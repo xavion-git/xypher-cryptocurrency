@@ -19,16 +19,18 @@ import { UnspentTxOut } from './transaction';
 import { getTransactionPool } from './transactionPool';
 import { getPublicFromWallet, initWallet } from './wallet';
 import cors from 'cors';
+import { chooseNodeKey, requireNodeKey } from './auth';
 import { connectDB } from './database';
 
 const httpPort: number = parseInt(process.env.HTTP_PORT ?? '3001', 10);
 const p2pPort: number = parseInt(process.env.P2P_PORT ?? '6001', 10);
 const allowedOrigin: string = process.env.UI_ORIGIN ?? 'http://localhost:4200';
 
-const initHttpServer = (myHttpPort: number) => {
+const initHttpServer = (myHttpPort: number, nodeKey: string) => {
     const app = express();
 
     app.use(cors({ origin: allowedOrigin, credentials: true }));
+    app.use(requireNodeKey(nodeKey)); // before every route, so new ones start out locked
     app.use(bodyParser.json());
 
     // Global error handler
@@ -124,6 +126,11 @@ const initHttpServer = (myHttpPort: number) => {
         res.send({ msg: 'connecting to peer' });
     });
 
+    // Lets the UI check a key without changing anything
+    app.post('/unlock', (req: Request, res: Response) => {
+        res.send({ msg: 'unlocked' });
+    });
+
     app.post('/stop', (req, res) => {
         res.send({ 'msg': 'stopping server' });
         process.exit();
@@ -136,10 +143,11 @@ const initHttpServer = (myHttpPort: number) => {
 
 const startServer = async () => {
     try {
+        const { key, generated } = chooseNodeKey(process.env.NODE_KEY);
         await connectDB();
         await loadBlockchain();
         initWallet();
-        initHttpServer(httpPort);
+        initHttpServer(httpPort, key);
         initP2PServer(p2pPort);
 
         // Auto-connect to peers from PEERS env variable
@@ -158,6 +166,9 @@ const startServer = async () => {
         console.log('🚀 Xypher node running');
         console.log(`   HTTP:  http://localhost:${httpPort}`);
         console.log(`   P2P:   ws://localhost:${p2pPort}`);
+        console.log(generated
+            ? `   Key:   ${key} (new on every start; set NODE_KEY to choose your own)`
+            : '   Key:   the one set in NODE_KEY');
     } catch (err) {
         console.error('❌ Failed to start server:', err);
         process.exit(1);

@@ -32,6 +32,7 @@ services:
       - HTTP_PORT=3001
       - P2P_PORT=6001
       - MONGO_URI=mongodb://mongo:27017/xypher
+      - NODE_KEY=${NODE_KEY:-}
     volumes:
       - wallet-data:/app/node/wallet
       - blockchain-data:/app/data
@@ -62,6 +63,7 @@ services:
       - P2P_PORT=6001
       - MONGO_URI=mongodb://mongo:27017/xypher2
       - PEERS=ws://backend:6001
+      - NODE_KEY=${NODE_KEY:-}
     depends_on:
       mongo:
         condition: service_healthy

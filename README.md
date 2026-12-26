@@ -266,11 +266,14 @@ The backend container accepts these environment variables to configure the node:
 | `P2P_PORT` | `6001` | WebSocket P2P port |
 | `MONGO_URI` | `mongodb://mongo:27017/xypher` | MongoDB connection string |
 | `NODE_ENV` | `production` | Environment mode |
+| `NODE_KEY` | random on every start | Key needed to mine, send, add peers or stop the node |
 | `PEERS` | — | Comma-separated list of peer WebSocket URLs to connect to on startup |
 
 ---
 
 ## API Reference
+
+Reading is open to anyone. Every `POST` needs the node's key in an `Authorization: Bearer <key>` header, and gets a `401` without it. Set the key with `NODE_KEY` (at least 16 characters). If you don't, the node makes a new one on every start and prints it in its log.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
