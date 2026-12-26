@@ -1,8 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { BlockchainService } from '../../core/services/blockchain.service';
 import { WalletService } from '../../core/services/wallet.service';
-import { Observable } from 'rxjs';
-import { Transaction } from '../../core/models/block.model';
 
 @Component({
   selector: 'app-mining',
@@ -10,39 +8,27 @@ import { Transaction } from '../../core/models/block.model';
   templateUrl: './mining.component.html',
   styleUrls: ['./mining.component.scss']
 })
-export class MiningComponent implements OnInit {
-  transactionPool$: Observable<Transaction[]>;
-  mining = false;
-  miningResult: string | null = null;
-  miningError = false;
+export class MiningComponent {
+  private chain = inject(BlockchainService);
+  private wallet = inject(WalletService);
 
-  constructor(
-    private blockchainService: BlockchainService,
-    private walletService: WalletService
-  ) {
-    this.transactionPool$ = this.blockchainService.transactionPool$;
-  }
-
-  ngOnInit(): void {
-    this.blockchainService.loadTransactionPool();
-  }
+  transactionPool$ = this.chain.transactionPool$;
+  mining = signal(false);
+  result = signal<{ text: string; failed: boolean } | null>(null);
 
   startMining(): void {
-    this.mining = true;
-    this.miningResult = null;
-    this.miningError = false;
+    this.mining.set(true);
+    this.result.set(null);
 
-    this.blockchainService.mineBlock().subscribe({
+    this.chain.mineBlock().subscribe({
       next: (block) => {
-        this.mining = false;
-        this.miningError = false;
-        this.miningResult = `✅ Block #${block.index} mined! You earned 50 XYP + fees.`;
-        this.walletService.loadWalletData(); // refresh balance
+        this.mining.set(false);
+        this.result.set({ text: `Block ${block.index} mined. You earned ${block.data[0].txOuts[0].amount} XYP.`, failed: false });
+        this.wallet.loadWalletData();
       },
       error: (err) => {
-        this.mining = false;
-        this.miningError = true;
-        this.miningResult = `❌ Mining failed: ${err.message || 'Unknown error'}`;
+        this.mining.set(false);
+        this.result.set({ text: `Mining failed: ${err.message}`, failed: true });
       }
     });
   }

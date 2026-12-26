@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { FormControl, Validators } from '@angular/forms';
+import { Component, signal } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { BlockchainService } from '../../../core/services/blockchain.service';
 import { WalletService } from '../../../core/services/wallet.service';
 
@@ -18,10 +18,14 @@ export class SendTransactionComponent {
   ]);
   amount = new FormControl<number | null>(null, [Validators.required, Validators.min(1)]);
   mineImmediately = new FormControl(false);
+  form = new FormGroup({
+    recipientAddress: this.recipientAddress,
+    amount: this.amount,
+    mineImmediately: this.mineImmediately
+  });
 
-  loading = false;
-  error: string | null = null;
-  success: string | null = null;
+  loading = signal(false);
+  result = signal<{ text: string; failed: boolean } | null>(null);
 
   constructor(
     private blockchainService: BlockchainService,
@@ -35,9 +39,8 @@ export class SendTransactionComponent {
       return;
     }
 
-    this.loading = true;
-    this.error = null;
-    this.success = null;
+    this.loading.set(true);
+    this.result.set(null);
 
     const address = this.recipientAddress.value!;
     const amt = Number(this.amount.value);
@@ -45,29 +48,35 @@ export class SendTransactionComponent {
     if (this.mineImmediately.value) {
       this.blockchainService.mineTransaction(address, amt).subscribe({
         next: (block) => {
-          this.success = `✅ Transaction mined in block #${block.index}`;
-          this.loading = false;
+          this.result.set({ text: `Sent. It was mined in block ${block.index}.`, failed: false });
+          this.loading.set(false);
           this.resetForm();
           this.walletService.loadWalletData();
         },
         error: (err) => {
-          this.error = `❌ ${err.message || 'Failed to mine transaction'}`;
-          this.loading = false;
+          this.result.set({ text: this.explain(err.message), failed: true });
+          this.loading.set(false);
         }
       });
     } else {
       this.blockchainService.sendTransaction(address, amt).subscribe({
         next: (tx) => {
-          this.success = `✅ Transaction added to pool: ${tx.id.substring(0, 20)}...`;
-          this.loading = false;
+          this.result.set({ text: `Sent. Transaction ${tx.id.slice(0, 16)} is waiting for the next block.`, failed: false });
+          this.loading.set(false);
           this.resetForm();
         },
         error: (err) => {
-          this.error = `❌ ${err.message || 'Failed to send transaction'}`;
-          this.loading = false;
+          this.result.set({ text: this.explain(err.message), failed: true });
+          this.loading.set(false);
         }
       });
     }
+  }
+
+  private explain(message: string): string {
+    return message.startsWith('Cannot create transaction from the available')
+      ? 'Not enough spendable XYP. Coins in a pending transaction free up once it is mined.'
+      : message;
   }
 
   private resetForm(): void {

@@ -1,5 +1,10 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, OnDestroy, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { BlockchainService } from './core/services/blockchain.service';
+
+const BACKGROUNDS = ['greywaves', 'dawnvalley', 'blacklines', 'minetunnel'];
+const BACKGROUND_SECONDS = 20;
 
 @Component({
   selector: 'app-root',
@@ -8,23 +13,36 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss']
 })
-export class AppComponent implements OnInit, OnDestroy {
-  currentBg = 0;
-  private interval: any;
-  private readonly totalSlides = 4;
-  private readonly slideInterval = 20000;
+export class AppComponent implements OnDestroy {
+  private chain = inject(BlockchainService);
+  online = toSignal(this.chain.online$, { initialValue: null });
+  pool = toSignal(this.chain.transactionPool$, { initialValue: [] });
 
-  ngOnInit() {
-    this.interval = setInterval(() => {
-      this.currentBg = (this.currentBg + 1) % this.totalSlides;
-    }, this.slideInterval);
+  readonly links = [
+    { path: '/dashboard', label: 'Dashboard', icon: '#i-grid' },
+    { path: '/explorer', label: 'Explorer', icon: '#i-blocks' },
+    { path: '/wallet', label: 'Wallet', icon: '#i-wallet' },
+    { path: '/network', label: 'Network', icon: '#i-globe' },
+    { path: '/mining', label: 'Mining', icon: '#i-pick' },
+    { path: '/break', label: 'Break the Chain', icon: '#i-break' }
+  ];
+
+  readonly backgrounds = BACKGROUNDS;
+  /** Backgrounds shown so far. Keeps counting up, so each photo loads one turn before it is needed. */
+  turn = signal(0);
+  private timer?: ReturnType<typeof setInterval>;
+
+  constructor() { this.startCycle(); }
+  ngOnDestroy(): void { clearInterval(this.timer); }
+
+  nextBackground(): void {
+    this.turn.update(n => n + 1);
+    this.startCycle();
   }
 
-  ngOnDestroy() {
-    if (this.interval) clearInterval(this.interval);
-  }
-
-  goToSlide(index: number) {
-    this.currentBg = index;
+  private startCycle(): void {
+    clearInterval(this.timer);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    this.timer = setInterval(() => this.turn.update(n => n + 1), BACKGROUND_SECONDS * 1000);
   }
 }

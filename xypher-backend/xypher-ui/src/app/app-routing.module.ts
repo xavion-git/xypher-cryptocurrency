@@ -22,6 +22,10 @@ const routes: Routes = [
   { 
     path: 'network', 
     loadChildren: () => import('./features/network/network.module').then(m => m.NetworkModule) 
+  },
+  {
+    path: 'break',
+    loadComponent: () => import('./features/break/break.component').then(m => m.BreakComponent)
   }
 ];
 

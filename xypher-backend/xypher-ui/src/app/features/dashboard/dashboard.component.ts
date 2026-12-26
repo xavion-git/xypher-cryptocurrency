@@ -1,143 +1,61 @@
-import { Component, OnInit, AfterViewInit, ElementRef, ViewChild } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { timer } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { BlockchainService } from '../../core/services/blockchain.service';
 import { WalletService } from '../../core/services/wallet.service';
-import { Observable } from 'rxjs';
-import { Block, Transaction } from '../../core/models/block.model';
-import { Chart, registerables } from 'chart.js';
-
-Chart.register(...registerables);
+import { ago, blockTimes, shortTime, wavePath } from './block-times';
 
 @Component({
   selector: 'app-dashboard',
   standalone: false,
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss']
+  styleUrls: ['./dashboard.component.scss'],
+  host: { '[class.settled]': 'tick() > 0' }
 })
-export class DashboardComponent implements OnInit, AfterViewInit {
-  @ViewChild('mainChart') mainChartRef!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('hashRateChart') hashRateChartRef!: ElementRef<HTMLCanvasElement>;
+export class DashboardComponent {
+  private chain = inject(BlockchainService);
+  private wallet = inject(WalletService);
+  protected tick = toSignal(timer(0, 10000), { initialValue: 0 });
 
-  blocks$: Observable<Block[]>;
-  balance$: Observable<number>;
-  address$: Observable<string>;
-  transactionPool$: Observable<Transaction[]>;
+  blocks = toSignal(this.chain.blocks$, { initialValue: [] });
+  pool = toSignal(this.chain.transactionPool$, { initialValue: [] });
+  peers = toSignal(this.chain.peers$, { initialValue: [] });
+  online = toSignal(this.chain.online$, { initialValue: null });
+  balance = toSignal(this.wallet.balance$, { initialValue: 0 });
 
-  latestBlocks: Block[] = [];
-  networkStats = {
-    totalBlocks: 0,
-    difficulty: 0,
-    pendingTransactions: 0
-  };
+  tip = computed(() => this.blocks().at(-1));
 
-  constructor(
-    private blockchainService: BlockchainService,
-    private walletService: WalletService
-  ) {
-    this.blocks$ = this.blockchainService.blocks$;
-    this.balance$ = this.walletService.balance$;
-    this.address$ = this.walletService.address$;
-    this.transactionPool$ = this.blockchainService.transactionPool$;
-  }
+  headline = computed<[string, string]>(() => {
+    if (this.online() === false) return ['No Signal', 'from the Node'];
+    if (!this.tip()) return ['Connecting', 'to the Node'];
+    const waiting = this.pool().length;
+    const height = this.blocks().length - 1;
+    if (waiting > 0) return [`${waiting} Waiting`, `for Block ${height + 1}`];
+    return height === 0 ? ['Blank Chain', 'Ready to Mine'] : [`Block ${height}`, 'Joined the Chain'];
+  });
 
-  ngOnInit(): void {
-    this.loadData();
+  summary = computed(() => {
+    this.tick();
+    const tip = this.tip();
+    if (this.online() === false) return `Can't reach ${environment.apiUrl}. Start the node and this page will reconnect by itself.`;
+    if (!tip) return 'Fetching the chain from the node.';
+    if (tip.index === 0) return 'Only the genesis block exists so far. Mine a block to start the chain.';
+    const waiting = this.pool().length;
+    const mempool = waiting === 0 ? 'No transactions are waiting.'
+      : waiting === 1 ? 'One transaction is waiting for the next block.'
+      : `${waiting} transactions are waiting for the next block.`;
+    return `Block ${tip.index} was mined ${ago(tip.timestamp)} at difficulty ${tip.difficulty}. ${mempool}`;
+  });
 
-    this.blocks$.subscribe(blocks => {
-      this.latestBlocks = blocks.slice(-5).reverse();
-      this.networkStats.totalBlocks = blocks.length;
-      this.networkStats.difficulty = blocks[blocks.length - 1]?.difficulty || 0;
-    });
+  chart = computed(() => {
+    const times = blockTimes(this.blocks()).slice(-6);
+    return {
+      key: this.tip()?.hash,
+      blocks: times.map(t => ({ index: t.index, hash: t.hash, label: shortTime(t.seconds) })),
+      ...wavePath(times.map(t => t.seconds))
+    };
+  });
 
-    this.transactionPool$.subscribe(pool => {
-      this.networkStats.pendingTransactions = pool.length;
-    });
-  }
-
-  ngAfterViewInit(): void {
-    this.createMainChart();
-    this.createHashRateChart();
-  }
-
-  loadData(): void {
-    this.blockchainService.loadBlockchain();
-    this.blockchainService.loadTransactionPool();
-    this.walletService.loadWalletData();
-  }
-
-  refresh(): void {
-    this.loadData();
-  }
-
-  private createMainChart(): void {
-    if (!this.mainChartRef) return;
-
-    new Chart(this.mainChartRef.nativeElement, {
-      type: 'line',
-      data: {
-        labels: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
-        datasets: [
-          {
-            label: 'Transactions',
-            data: [12, 25, 40, 30, 15, 22, 38],
-            borderColor: '#4361ee',
-            backgroundColor: 'rgba(67, 97, 238, 0.08)',
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            borderWidth: 2
-          },
-          {
-            label: 'Blocks',
-            data: [5, 15, 35, 20, 8, 5, 30],
-            borderColor: '#16a34a',
-            backgroundColor: 'rgba(22, 163, 74, 0.06)',
-            fill: true,
-            tension: 0.4,
-            pointRadius: 0,
-            borderWidth: 2
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false }
-        },
-        scales: {
-          x: { grid: { display: false } },
-          y: { display: false }
-        }
-      }
-    });
-  }
-
-  private createHashRateChart(): void {
-    if (!this.hashRateChartRef) return;
-
-    new Chart(this.hashRateChartRef.nativeElement, {
-      type: 'line',
-      data: {
-        labels: ['', '', '', '', '', '', ''],
-        datasets: [{
-          data: [40, 55, 45, 70, 60, 50, 65],
-          borderColor: '#4361ee',
-          backgroundColor: 'rgba(67, 97, 238, 0.08)',
-          fill: true,
-          tension: 0.4,
-          pointRadius: 0,
-          borderWidth: 2
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: {
-          x: { display: false },
-          y: { display: false }
-        }
-      }
-    });
-  }
+  balanceText = computed(() => this.online() === false && !this.balance() ? '?' : this.balance().toLocaleString('en', { maximumFractionDigits: 2 }));
 }

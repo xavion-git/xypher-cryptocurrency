@@ -1,8 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { BlockchainService } from '../../../core/services/blockchain.service';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { Block } from '../../../core/models/block.model';
 
 @Component({
   selector: 'app-block-list',
@@ -10,32 +8,24 @@ import { Block } from '../../../core/models/block.model';
   templateUrl: './block-list.component.html',
   styleUrls: ['./block-list.component.scss']
 })
-export class BlockListComponent implements OnInit {
-  blocks$: Observable<Block[]>;
-  searchTerm = '';
+export class BlockListComponent {
+  private blocks = toSignal(inject(BlockchainService).blocks$, { initialValue: [] });
 
-  constructor(private blockchainService: BlockchainService) {
-    // Show newest blocks first
-    this.blocks$ = this.blockchainService.blocks$.pipe(
-      map(blocks => [...blocks].reverse())
-    );
-  }
+  term = signal('');
+  limit = signal(50);
 
-  ngOnInit(): void {
-    this.blockchainService.loadBlockchain();
-  }
+  matches = computed(() => {
+    const term = this.term().trim().toLowerCase();
+    const newestFirst = [...this.blocks()].reverse();
+    if (!term) return newestFirst;
+    // A short number means a block number; anything longer is part of a hash.
+    if (/^\d{1,7}$/.test(term)) return newestFirst.filter(b => b.index === Number(term));
+    return newestFirst.filter(b => b.hash.includes(term) || b.previousHash.includes(term));
+  });
+  shown = computed(() => this.matches().slice(0, this.limit()));
 
-  get filteredBlocks$(): Observable<Block[]> {
-    return this.blocks$.pipe(
-      map(blocks => {
-        if (!this.searchTerm.trim()) return blocks;
-        const term = this.searchTerm.toLowerCase();
-        return blocks.filter(b =>
-          b.hash.includes(term) ||
-          b.previousHash.includes(term) ||
-          b.index.toString() === term
-        );
-      })
-    );
+  search(term: string): void {
+    this.term.set(term);
+    this.limit.set(50);
   }
 }

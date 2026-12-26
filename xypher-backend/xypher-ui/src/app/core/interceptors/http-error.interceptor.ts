@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
@@ -11,9 +12,11 @@ export class HttpErrorInterceptor implements HttpInterceptor {
         let message = 'An unexpected error occurred';
 
         if (error.status === 0) {
-          message = 'Cannot connect to Xypher node. Make sure the backend is running on port 3001.';
+          message = `Can't reach the Xypher node at ${environment.apiUrl}.`;
         } else if (error.status === 400) {
           message = error.error || 'Bad request';
+        } else if (error.status === 401) {
+          message = 'This node is locked. Enter its key first.';
         } else if (error.status === 404) {
           message = 'Not found';
         } else if (error.status >= 500) {

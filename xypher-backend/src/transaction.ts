@@ -340,6 +340,10 @@ const isValidTxInStructure = (txIn: TxIn): boolean => {
     }
 };
 
+// Totals alone don't catch a negative output: larger change can cancel it out and create coins.
+const isValidAmount = (amount: unknown): boolean =>
+    typeof amount === 'number' && Number.isFinite(amount) && amount > 0;
+
 const isValidTxOutStructure = (txOut: TxOut): boolean => {
     if (txOut == null) {
         console.log('txOut is null');
@@ -350,8 +354,8 @@ const isValidTxOutStructure = (txOut: TxOut): boolean => {
     } else if (!isValidAddress(txOut.address)) {
         console.log('invalid TxOut address');
         return false;
-    } else if (typeof txOut.amount !== 'number') {
-        console.log('invalid amount type in txOut');
+    } else if (!isValidAmount(txOut.amount)) {
+        console.log('invalid amount in txOut: ' + txOut.amount);
         return false;
     } else {
         return true;
@@ -403,7 +407,7 @@ const isValidAddress = (address: string): boolean => {
 };
 
 export {
-    processTransactions, signTxIn, getTransactionId, isValidAddress, validateTransaction,
+    processTransactions, signTxIn, getTransactionId, isValidAddress, isValidAmount, validateTransaction,
     UnspentTxOut, TxIn, TxOut, getCoinbaseTransaction, getPublicKey, hasDuplicates, getTransactionFee,
     Transaction
 };

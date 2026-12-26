@@ -1,32 +1,34 @@
-<div class="block-detail-container">
-  <h2>Block Details</h2>
-  
-  <div *ngIf="loading">Loading...</div>
-  
-  <div *ngIf="!loading && block" class="block-info">
-    <div class="info-item">
-      <label>Index:</label>
-      <span>{{ block.index }}</span>
+<div class="page">
+  @if (block(); as b) {
+    <header class="page-header">
+      <h1>Block {{ b.index }}</h1>
+      <p>{{ b.timestamp * 1000 | date:'full' }}, {{ b.timestamp * 1000 | date:'mediumTime' }}</p>
+    </header>
+    <div class="card">
+      <h2>How it links to the chain</h2>
+      <dl class="facts">
+        <dt>Hash</dt><dd class="mono">{{ b.hash }}</dd>
+        <dt>Previous hash</dt>
+        <dd class="mono">
+          @if (b.previousHash) { <a [routerLink]="['/explorer/block', b.previousHash]">{{ b.previousHash }}</a> }
+          @else { None, this is the genesis block }
+        </dd>
+        <dt>Difficulty</dt><dd>{{ b.difficulty ? b.difficulty + ", so the hash in binary must start with at least that many zeros" : "0, so any hash was accepted" }}</dd>
+        <dt>Nonce</dt><dd>{{ b.nonce | number }}, the first number that made the hash qualify</dd>
+      </dl>
     </div>
-    <div class="info-item">
-      <label>Hash:</label>
-      <span>{{ block.hash }}</span>
+    <div class="card">
+      <h2>Transactions</h2>
+      <div class="rows">
+        @for (tx of b.data; track tx.id; let first = $first) {
+          <a [routerLink]="['/explorer/tx', tx.id]">
+            <span class="mono">{{ tx.id }}</span>
+            <span class="muted">{{ first ? 'Mining reward' : tx.txOuts.length + (tx.txOuts.length === 1 ? ' output' : ' outputs') }}</span>
+          </a>
+        }
+      </div>
     </div>
-    <div class="info-item">
-      <label>Previous Hash:</label>
-      <span>{{ block.previousHash }}</span>
-    </div>
-    <div class="info-item">
-      <label>Timestamp:</label>
-      <span>{{ block.timestamp * 1000 | date:'full' }}</span>
-    </div>
-    <div class="info-item">
-      <label>Difficulty:</label>
-      <span>{{ block.difficulty }}</span>
-    </div>
-    <div class="info-item">
-      <label>Nonce:</label>
-      <span>{{ block.nonce }}</span>
-    </div>
-  </div>
+  } @else {
+    <p class="empty">{{ missing() ? 'That block could not be found.' : 'Loading block' }}</p>
+  }
 </div>

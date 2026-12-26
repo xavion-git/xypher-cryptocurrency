@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { BlockchainService } from '../../core/services/blockchain.service';
 
 @Component({
@@ -7,41 +7,25 @@ import { BlockchainService } from '../../core/services/blockchain.service';
   templateUrl: './network.component.html',
   styleUrls: ['./network.component.scss']
 })
-export class NetworkComponent implements OnInit {
-  peers: string[] = [];
+export class NetworkComponent {
+  private chain = inject(BlockchainService);
+
+  peers$ = this.chain.peers$;
   newPeerAddress = '';
-  loading = false;
-
-  constructor(private blockchainService: BlockchainService) {}
-
-  ngOnInit(): void {
-    this.loadPeers();
-  }
-
-  loadPeers(): void {
-    this.loading = true;
-    this.blockchainService.getPeers().subscribe({
-      next: (peers) => {
-        this.peers = peers;
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
-  }
+  result = signal<{ text: string; failed: boolean } | null>(null);
 
   addPeer(): void {
-    if (this.newPeerAddress) {
-      this.blockchainService.addPeer(this.newPeerAddress).subscribe({
-        next: () => {
-          this.newPeerAddress = '';
-          this.loadPeers();
-        },
-        error: (err) => {
-          alert('Failed to add peer: ' + (err.error || 'Unknown error'));
-        }
-      });
+    const peer = this.newPeerAddress.trim();
+    if (!/^wss?:\/\/\S+$/.test(peer)) {
+      this.result.set({ text: 'Enter an address that starts with ws:// or wss://', failed: true });
+      return;
     }
+    this.chain.addPeer(peer).subscribe({
+      next: () => {
+        this.newPeerAddress = '';
+        this.result.set({ text: `Connecting to ${peer}. It shows up above once the connection opens.`, failed: false });
+      },
+      error: (err) => this.result.set({ text: `Couldn't add that peer: ${err.message}`, failed: true })
+    });
   }
 }
