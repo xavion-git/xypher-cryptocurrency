@@ -1,53 +1,65 @@
-<div class="app-shell">
-  <!-- Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-logo">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" class="logo-icon">
-        <rect width="720" height="420" rx="28" fill="#0f1729"/>
-        <rect x="20" y="20" width="680" height="380" rx="24" fill="#0f1729"/>
-        <circle cx="360" cy="170" r="85" stroke="#4361ee" stroke-width="6" fill="none"/>
-        <path d="m335 140 50 60m0-60-50 60" stroke="#4361ee" stroke-width="10" stroke-linecap="round"/>
-      </svg>
-      <span>Xypher Coin</span>
-    </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+  <symbol id="i-blocks" viewBox="0 0 24 24"><path d="m12 2.8 8.5 4.6L12 12 3.5 7.400zM3.5 12 12 16.6 20.5 12M3.5 16.6 12 21.200l8.5-4.6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M18.5 7.500V5.700a2 2 0 0 0-2.5-1.900L5 6.200A2.5 2.5 0 0 0 3 8.700v9A2.5 2.5 0 0 0 5.5 20.200h13a2.5 2.5 0 0 0 2.5-2.500V10a2.5 2.5 0 0 0-2.5-2.500h-13"/><path d="M16.8 13.800h.1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol>
+  <symbol id="i-pick" viewBox="0 0 24 24"><path d="M14.5 9.5 4 20M7 4.500c5-1.5 9.5 0 12.5 3.5 1.5 3 1.5 6 0 9-.5-4-2-7-4.5-9.500S10.5 4.5 7 4.500z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4.500l-3 15"/></symbol>
+  <symbol id="i-break" viewBox="0 0 24 24"><path d="M10 7.5 12.5 5a4.600 4.600 0 0 1 6.500 6.500L16.500 14M14 16.500 11.500 19A4.600 4.600 0 0 1 5 12.500L7.500 10M4 4l16 16"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="3"/><path d="m4 17 5-5 4 4 2.500-2.500L20 18M15.500 9h.1"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.500H4S6 15 6 10zM10 20a2.3 2.3 0 0 0 4 0"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18a9 9 0 1 1 15 0M12 14l4-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+</svg>
 
-    <nav class="sidebar-nav">
-      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon"></span> Dashboard
-      </a>
-      <a routerLink="/explorer" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon"></span> Explorer
-      </a>
-      <a routerLink="/wallet" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon"></span> Wallet
-      </a>
-      <a routerLink="/network" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon"></span> Network
-      </a>
-      <a routerLink="/mining" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon"></span> Mining
-      </a>
-      <a routerLink="/settings" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon"></span> Settings
-      </a>
+<div class="stage">
+  <div class="backdrop" aria-hidden="true">
+    @for (name of backgrounds; track name; let i = $index) {
+      @if (i <= turn() + 1) { <div [class]="name" [class.on]="i === turn() % backgrounds.length"></div> }
+    }
+  </div>
+
+  <aside class="sidebar">
+    <a routerLink="/dashboard" class="logo" aria-label="Xypher home">
+      <svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <rect x="1.1" y="1.1" width="37.8" height="37.8" rx="12" fill="rgba(255,255,255,.12)" stroke-opacity=".55"/>
+        <circle cx="20" cy="20" r="11"/>
+        <path d="m16 15 8 10M24 15l-8 10" stroke-width="2.8"/>
+      </svg>
+    </a>
+    <nav class="nav" aria-label="Main">
+      @for (link of links; track link.path) {
+        <a [routerLink]="link.path" routerLinkActive="active" ariaCurrentWhenActive="page"
+           [attr.aria-label]="link.label" [title]="link.label">
+          <svg class="i"><use [attr.href]="link.icon"/></svg>
+        </a>
+      }
     </nav>
+    <a class="source" href="https://github.com/xavion-git/xypher-cryptocurrency" target="_blank" rel="noopener"
+       aria-label="Source code on GitHub" title="Source code">
+      <svg class="i"><use href="#i-code"/></svg>
+    </a>
   </aside>
 
-  <!-- Main content -->
-  <div class="main-area">
-    <header class="topbar">
-      <div class="topbar-left">
-        <span class="menu-toggle">☰</span>
-      </div>
-      <div class="topbar-right">
-        <button class="icon-btn"></button>
-        <button class="icon-btn"></button>
-        <div class="avatar">XD</div>
-      </div>
-    </header>
+  <header class="header">
+    <div>
+      <p class="hello">Welcome</p>
+      <p class="who">Xypher Node <span class="state" [class.off]="online() === false">{{ online() === null ? 'Connecting' : online() ? 'Online' : 'Offline' }}</span></p>
+    </div>
+    <div class="tools">
+      <button class="tool" type="button" (click)="nextBackground()" aria-label="Next background" title="Next background"><svg class="i"><use href="#i-image"/></svg></button>
+      <a class="tool" routerLink="/wallet" aria-label="Send XYP" title="Send XYP"><svg class="i"><use href="#i-plus"/></svg></a>
+      <a class="tool" routerLink="/explorer" aria-label="Search blocks" title="Search blocks"><svg class="i"><use href="#i-search"/></svg></a>
+      <a class="tool" routerLink="/mining" title="Pending transactions"
+         [attr.aria-label]="pool().length + ' pending transactions'">
+        <svg class="i"><use href="#i-bell"/></svg>
+        @if (pool().length) { <span class="dot"></span> }
+      </a>
+      <a class="tool avatar" routerLink="/wallet" aria-label="Your wallet" title="Your wallet">XD</a>
+    </div>
+  </header>
 
-    <main class="content">
-      <router-outlet></router-outlet>
-    </main>
-  </div>
+  <main><router-outlet></router-outlet></main>
 </div>
