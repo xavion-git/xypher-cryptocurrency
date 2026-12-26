@@ -15,6 +15,8 @@ export class HttpErrorInterceptor implements HttpInterceptor {
           message = `Can't reach the Xypher node at ${environment.apiUrl}.`;
         } else if (error.status === 400) {
           message = error.error || 'Bad request';
+        } else if (error.status === 401) {
+          message = 'This node is locked. Enter its key first.';
         } else if (error.status === 404) {
           message = 'Not found';
         } else if (error.status >= 500) {

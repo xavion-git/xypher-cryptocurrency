@@ -102,6 +102,11 @@ export class BlockchainService {
     );
   }
 
+  /** Succeeds only if the key fits. Changes nothing on the node. */
+  checkKey(key: string): Observable<unknown> {
+    return this.http.post(`${this.apiUrl}/unlock`, {}, { headers: { Authorization: `Bearer ${key}` } });
+  }
+
   addPeer(peer: string): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/addPeer`, { peer });
   }
