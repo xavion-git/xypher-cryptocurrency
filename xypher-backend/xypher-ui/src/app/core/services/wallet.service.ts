@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, interval, of } from 'rxjs';
 import { tap, switchMap, startWith, catchError } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class WalletService {
-  private apiUrl = 'https://xypher-backend.fly.dev';
+  private apiUrl = environment.apiUrl;
 
   private balanceSubject = new BehaviorSubject<number>(0);
   public balance$ = this.balanceSubject.asObservable();

@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, BehaviorSubject, of } from 'rxjs';
-import { tap, catchError } from 'rxjs/operators';
+import { Observable, BehaviorSubject, forkJoin, of, timer } from 'rxjs';
+import { tap, catchError, exhaustMap, filter } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 import { Block, Transaction, UnspentTxOut } from '../models/block.model';
 
 @Injectable({ providedIn: 'root' })
 export class BlockchainService {
-  private apiUrl = 'https://xypher-backend.fly.dev';
+  private apiUrl = environment.apiUrl;
 
   private blocksSubject = new BehaviorSubject<Block[]>([]);
   public blocks$ = this.blocksSubject.asObservable();
@@ -14,21 +15,29 @@ export class BlockchainService {
   private transactionPoolSubject = new BehaviorSubject<Transaction[]>([]);
   public transactionPool$ = this.transactionPoolSubject.asObservable();
 
-  private onlineSubject = new BehaviorSubject<boolean>(false);
+  private peersSubject = new BehaviorSubject<string[]>([]);
+  public peers$ = this.peersSubject.asObservable();
+
+  // null until the first answer, so the UI can tell "connecting" from "offline"
+  private onlineSubject = new BehaviorSubject<boolean | null>(null);
   public online$ = this.onlineSubject.asObservable();
 
   constructor(private http: HttpClient) {
-    this.loadBlockchain();
-    this.loadTransactionPool();
+    // Other nodes can mine at any time, so keep the chain, mempool and peers fresh.
+    timer(0, 5000).pipe(
+      filter(() => !document.hidden),
+      exhaustMap(() => forkJoin([this.getBlockchain(), this.getTransactionPool(), this.getPeers()]))
+    ).subscribe();
   }
 
   getBlockchain(): Observable<Block[]> {
     return this.http.get<Block[]>(`${this.apiUrl}/blocks`).pipe(
       tap(blocks => {
-        this.blocksSubject.next(blocks);
+        const tip = this.blocksSubject.value.at(-1)?.hash;
+        if (blocks.at(-1)?.hash !== tip) this.blocksSubject.next(blocks);
         this.onlineSubject.next(true);
       }),
-      catchError(err => {
+      catchError(() => {
         this.onlineSubject.next(false);
         return of([]);
       })
@@ -88,6 +97,7 @@ export class BlockchainService {
 
   getPeers(): Observable<string[]> {
     return this.http.get<string[]>(`${this.apiUrl}/peers`).pipe(
+      tap(peers => this.peersSubject.next(peers)),
       catchError(() => of([]))
     );
   }
