@@ -8,7 +8,7 @@
     "start:dev": "ts-node src/main.ts",
     "compile": "tsc",
     "build": "tsc",
-    "test": "node test.js",
+    "test": "node -r ts-node/register test/amounts.test.ts",
     "docker:build": "docker build -t xypher-backend .",
     "docker:run": "docker run -p 3001:3001 -p 6001:6001 xypher-backend",
     "docker:compose": "docker-compose up -d",

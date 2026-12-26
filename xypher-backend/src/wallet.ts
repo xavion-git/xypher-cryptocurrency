@@ -1,7 +1,7 @@
 import {ec} from 'elliptic';
 import {existsSync, readFileSync, unlinkSync, writeFileSync} from 'fs';
 import _ from 'lodash';
-import {getPublicKey, getTransactionId, signTxIn, Transaction, TxIn, TxOut, UnspentTxOut} from './transaction';
+import {getPublicKey, getTransactionId, isValidAmount, signTxIn, Transaction, TxIn, TxOut, UnspentTxOut} from './transaction';
 
 const EC = new ec('secp256k1');
 const privateKeyLocation: string = process.env['PRIVATE_KEY'] ?? 'node/wallet/private_key';
@@ -93,6 +93,9 @@ const filterTxPoolTxs = (unspentTxOuts: UnspentTxOut[], transactionPool: Transac
 };
 
 const createTransaction = (receiverAddress: string, amount: number, privateKey: string,unspentTxOuts: UnspentTxOut[], txPool: Transaction[]): Transaction => {
+    if (!isValidAmount(amount)) {
+        throw Error('Amount must be a number greater than 0');
+    }
     console.log('txPool: %s', JSON.stringify(txPool));
     const myAddress: string = getPublicKey(privateKey);
       const myUnspentTxOutsA = unspentTxOuts.filter((uTxO: UnspentTxOut) => uTxO.address === myAddress);
