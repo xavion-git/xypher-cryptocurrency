@@ -1,49 +1,23 @@
-<div class="block-list">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-  <!-- Search -->
-  <div class="glass search-card">
-    <span class="material-symbols-outlined search-icon">search</span>
-    <input
-      type="text"
-      [(ngModel)]="searchTerm"
-      class="search-input"
-      placeholder="Search by block hash or number..."
-    >
+<input class="field" type="search" [ngModel]="term()" (ngModelChange)="search($event)"
+       aria-label="Search blocks" placeholder="Search by block number or hash">
+
+<div class="card">
+  <div class="rows">
+    @for (block of shown(); track block.hash) {
+      <a [routerLink]="['/explorer/block', block.hash]">
+        <span class="num">{{ block.index }}</span>
+        <span class="hash">
+          <span class="mono">{{ block.hash }}</span>
+          <small class="muted">{{ block.timestamp * 1000 | date:'medium' }}</small>
+        </span>
+        <span class="facts-inline muted">{{ block.data.length }} tx, difficulty {{ block.difficulty }}</span>
+      </a>
+    } @empty {
+      <p class="empty">{{ term() ? 'No block matches that search.' : 'No blocks loaded yet.' }}</p>
+    }
   </div>
-
-  <!-- Blocks -->
-  <div class="glass blocks-card">
-    <div class="section-header">
-      <span class="material-symbols-outlined">stacks</span>
-      All Blocks
-    </div>
-
-    <div *ngFor="let block of filteredBlocks$ | async" class="block-row">
-      <div class="block-top">
-        <div class="block-left">
-          <span class="block-index">#{{ block.index }}</span>
-          <span class="block-time">{{ block.timestamp * 1000 | date:'medium' }}</span>
-        </div>
-        <div class="badges">
-          <span class="badge">{{ block.data.length }} tx</span>
-          <span class="badge">Diff: {{ block.difficulty }}</span>
-          <span class="badge">Nonce: {{ block.nonce }}</span>
-        </div>
-      </div>
-      <div class="block-hash">
-        <span class="hash-label">Hash</span>
-        <span class="hash-value">{{ block.hash }}</span>
-      </div>
-      <div class="block-hash">
-        <span class="hash-label">Prev</span>
-        <span class="hash-value">{{ block.previousHash || 'Genesis' }}</span>
-      </div>
-    </div>
-
-    <div *ngIf="(filteredBlocks$ | async)?.length === 0" class="empty-state">
-      <span class="material-symbols-outlined empty-icon">stacks</span>
-      <p>No blocks found</p>
-    </div>
-  </div>
-
 </div>
+
+@if (matches().length > shown().length) {
+  <button class="btn btn-quiet" (click)="limit.set(limit() + 50)">Show older blocks</button>
+}

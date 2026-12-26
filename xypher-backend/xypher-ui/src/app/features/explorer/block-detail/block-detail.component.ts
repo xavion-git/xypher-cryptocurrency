@@ -1,35 +1,28 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { catchError, of, switchMap } from 'rxjs';
 import { BlockchainService } from '../../../core/services/blockchain.service';
 import { Block } from '../../../core/models/block.model';
 
 @Component({
   selector: 'app-block-detail',
   standalone: false,
-  templateUrl: './block-detail.component.html',
-  styleUrls: ['./block-detail.component.scss']
+  templateUrl: './block-detail.component.html'
 })
-export class BlockDetailComponent implements OnInit {
-  block: Block | null = null;
-  loading = true;
+export class BlockDetailComponent {
+  private chain = inject(BlockchainService);
+  block = signal<Block | null>(null);
+  missing = signal(false);
 
-  constructor(
-    private route: ActivatedRoute,
-    private blockchainService: BlockchainService
-  ) {}
-
-  ngOnInit(): void {
-    const hash = this.route.snapshot.paramMap.get('hash');
-    if (hash) {
-      this.blockchainService.getBlock(hash).subscribe({
-        next: (block) => {
-          this.block = block;
-          this.loading = false;
-        },
-        error: () => {
-          this.loading = false;
-        }
-      });
-    }
+  constructor() {
+    // Follows the URL, so "previous hash" links work without leaving the page.
+    inject(ActivatedRoute).paramMap.pipe(
+      switchMap(params => this.chain.getBlock(params.get('hash') ?? '').pipe(catchError(() => of(null)))),
+      takeUntilDestroyed()
+    ).subscribe(block => {
+      this.block.set(block);
+      this.missing.set(!block);
+    });
   }
 }

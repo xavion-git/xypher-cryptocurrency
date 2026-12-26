@@ -1,20 +1,30 @@
-<div class="transaction-detail-container">
-  <h2>Transaction Details</h2>
-  
-  <div *ngIf="loading">Loading...</div>
-  
-  <div *ngIf="!loading && transaction" class="tx-info">
-    <div class="info-item">
-      <label>Transaction ID:</label>
-      <span>{{ transaction.id }}</span>
+<div class="page">
+  @if (transaction(); as tx) {
+    <header class="page-header">
+      <h1>Transaction</h1>
+      <p class="mono">{{ tx.id }}</p>
+    </header>
+    <div class="card">
+      <h2>Coins spent</h2>
+      <div class="rows">
+        @for (input of tx.txIns; track $index) {
+          @if (input.txOutId) {
+            <a [routerLink]="['/explorer/tx', input.txOutId]"><span class="mono">{{ input.txOutId }}</span><span class="muted">output {{ input.txOutIndex }}</span></a>
+          } @else {
+            <p>None. These coins were created as a mining reward.</p>
+          }
+        }
+      </div>
     </div>
-    <div class="info-item">
-      <label>Inputs:</label>
-      <span>{{ transaction.txIns.length }}</span>
+    <div class="card">
+      <h2>Coins received</h2>
+      <div class="rows">
+        @for (output of tx.txOuts; track $index) {
+          <p><span class="mono">{{ output.address }}</span><b class="amount">{{ output.amount | number }} XYP</b></p>
+        }
+      </div>
     </div>
-    <div class="info-item">
-      <label>Outputs:</label>
-      <span>{{ transaction.txOuts.length }}</span>
-    </div>
-  </div>
+  } @else {
+    <p class="empty">{{ missing() ? 'That transaction is not in a block yet, or does not exist.' : 'Loading transaction' }}</p>
+  }
 </div>
