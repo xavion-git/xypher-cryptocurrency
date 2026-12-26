@@ -1,8 +1,0 @@
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "cd xypher-backend/xypher-ui && npm ci",
-  "buildCommand": "cd xypher-backend/xypher-ui && npm run build -- --configuration production",
-  "outputDirectory": "xypher-backend/xypher-ui/dist/xypher-ui/browser",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-}
